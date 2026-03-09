@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단어 학습 플래시 카드</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+            height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .title {
+            color: #4c51bf;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title i {
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #4c51bf;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #4c51bf;
+            color: white;
+            border-color: #4c51bf;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-screen {
+            text-align: center;
+            padding: 20px 10px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .welcome-message {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message h2 {
+            color: #4c51bf;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .study-screen, .result-screen, .scores-screen {
+            max-width: 800px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4c51bf;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .word-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .word-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4c51bf;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            border: 3px solid #e2e8f0;
+            word-break: break-word;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #4c51bf;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .meaning-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .meaning-section h3 {
+            color: #4c51bf;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            word-break: keep-all;
+        }
+
+        .option-btn:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-1px);
+        }
+
+        .option-btn.correct {
+            background: #c6f6d5;
+            border-color: #48bb78;
+            color: #22543d;
+        }
+
+        .option-btn.incorrect {
+            background: #fed7d7;
+            border-color: #f56565;
+            color: #742a2a;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 정답 시 화려한 효과 */
+        @keyframes correctAnswer {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.7); }
+            25% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(72, 187, 120, 0.5); }
+            50% { transform: scale(1.1); box-shadow: 0 0 30px 15px rgba(72, 187, 120, 0.3); }
+            75% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(72, 187, 120, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(72, 187, 120, 0); }
+        }
+
+        /* 오답 시 효과 */
+        @keyframes incorrectAnswer {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .incorrect-effect {
+            animation: incorrectAnswer 0.5s ease-in-out;
+        }
+
+        /* Dimming 처리 */
+        .dim-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+            z-index: 998;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .dim-overlay.active {
+            opacity: 1;
+        }
+
+        @keyframes celebrateStars {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .celebration-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .celebration-star {
+            position: absolute;
+            color: #ffd700;
+            font-size: 2rem;
+            animation: celebrateStars 1.5s ease-out forwards;
+        }
+
+        .celebration-container.wrong {
+            z-index: 999;
+        }
+
+        .celebration-container.wrong .celebration-star {
+            color: #f56565;
+            animation: celebrateStars 1.5s ease-out forwards;
+        }
+
+        .correct-effect {
+            animation: correctAnswer 0.6s ease-in-out;
+        }
+
+        /* 카운트 다운 스타일 */
+        .countdown-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            min-width: 200px;
+        }
+
+        .countdown-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            animation: countdownPulse 1s ease-in-out;
+        }
+
+        @keyframes countdownPulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .countdown-text {
+            color: #4c51bf;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .result-message {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-message.correct {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #48bb78;
+        }
+
+        .result-message.incorrect {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #f56565;
+        }
+
+        .result-message i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .next-section {
+            text-align: center;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .result-card h2 {
+            color: #4c51bf;
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .result-stats {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #4c51bf;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        /* 학습 기록 스타일 개선 */
+        .scores-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .scores-header h2 {
+            color: #4c51bf;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .scores-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .score-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: #e2e8f0;
+        }
+
+        .score-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .score-date {
+            color: #4c51bf;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .score-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .score-details {
+            color: #718096;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .no-scores-message {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-scores-message i {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .no-scores-message p {
+            color: #718096;
+            margin: 5px 0;
+        }
+
+        .no-scores-message p:first-of-type {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4c51bf;
+        }
+            body {
+                min-height: 100vh;
+                overflow: hidden;
+            }
+
+            .container {
+                min-height: calc(100vh - 60px);
+                padding: 8px;
+                overflow: hidden;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px 15px;
+                margin-bottom: 10px;
+            }
+
+            .title {
+                font-size: 1.3rem;
+                margin-bottom: 10px;
+            }
+
+            .header-buttons {
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+
+            .main-screen {
+                padding: 10px 5px;
+            }
+
+            .welcome-message {
+                padding: 25px 20px;
+                margin: 0 5px;
+            }
+
+            .welcome-message i {
+                font-size: 2.5rem;
+            }
+
+            .welcome-message h2 {
+                font-size: 1.5rem;
+            }
+
+            .study-screen, .result-screen, .scores-screen {
+                max-width: 100%;
+                padding: 0 5px;
+            }
+
+            .progress-container {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .word-card {
+                padding: 20px 15px;
+                margin-bottom: 15px;
+            }
+
+            .word-display {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+                padding: 12px;
+            }
+
+            .meaning-section {
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+
+            .meaning-section h3 {
+                font-size: 1rem;
+                margin-bottom: 12px;
+            }
+
+            .options-container {
+                gap: 8px;
+            }
+
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+
+            .result-message {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .result-icon {
+                font-size: 3rem;
+            }
+
+            .result-card h2 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+
+            .result-stats {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .result-actions {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .footer {
+                padding: 15px 10px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <header class="header">
+            <h1 class="title">
+                <i class="fas fa-graduation-cap"></i>
+                단어 학습 플래시 카드
+            </h1>
+            <div class="header-buttons">
+                <button id="startBtn" class="btn btn-primary">
+                    <i class="fas fa-play"></i>
+                    학습 시작
+                </button>
+                <button id="scoresBtn" class="btn btn-secondary">
+                    <i class="fas fa-chart-bar"></i>
+                    학습 기록
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 화면 -->
+        <main id="mainScreen" class="main-screen">
+            <div class="welcome-message">
+                <i class="fas fa-book-open"></i>
+                <h2>단어 학습을 시작해보세요!</h2>
+                <p>한 번에 10개의 단어를 학습하고 점수를 기록합니다.</p>
+            </div>
+        </main>
+
+        <!-- 학습 화면 -->
+        <main id="studyScreen" class="study-screen hidden">
+            <!-- 진행 바 -->
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="currentWordNum">1</span> / <span id="totalWordsNum">10</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- 단어 카드 -->
+            <div class="word-card">
+                <div id="wordDisplay" class="word-display">
+                    단어
+                </div>
+            </div>
+
+            <!-- 의미 선택지 (처음부터 표시) -->
+            <div id="meaningSection" class="meaning-section">
+                <h3>정확한 의미를 선택하세요:</h3>
+                <div id="optionsContainer" class="options-container">
+                    <!-- 선택지들이 여기에 동적으로 생성됩니다 -->
+                </div>
+            </div>
+
+            <!-- 결과 메시지 -->
+            <div id="resultMessage" class="result-message hidden">
+                <!-- 정답/오답 메시지가 여기에 표시됩니다 -->
+            </div>
+
+            <!-- 다음 단계 버튼 -->
+            <div id="nextSection" class="next-section hidden">
+                <button id="nextWordBtn" class="btn btn-primary">
+                    다음 단어
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- 결과 화면 -->
+        <main id="resultScreen" class="result-screen hidden">
+            <div class="result-card">
+                <div class="result-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h2>학습 완료!</h2>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">총 단어:</span>
+                        <span id="resultTotal" class="stat-value">10</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">정답:</span>
+                        <span id="resultCorrect" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">점수:</span>
+                        <span id="resultScore" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">소요 시간:</span>
+                        <span id="resultTime" class="stat-value">0분</span>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button id="restartBtn" class="btn btn-primary">
+                        <i class="fas fa-redo"></i>
+                        다시 학습
+                    </button>
+                    <button id="viewScoresBtn" class="btn btn-secondary">
+                        <i class="fas fa-history"></i>
+                        학습 기록
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 학습 기록 화면 -->
+        <main id="scoresScreen" class="scores-screen hidden">
+            <div class="scores-header">
+                <h2>학습 기록</h2>
+                <button id="backToMainBtn" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    돌아가기
+                </button>
+            </div>
+            <div id="scoresList" class="scores-list">
+                <!-- 학습 기록이 여기에 표시됩니다 -->
+            </div>
+            <div id="noScoresMessage" class="no-scores-message">
+                <i class="fas fa-clipboard-list"></i>
+                <p>아직 학습 기록이 없습니다.</p>
+                <p>학습을 시작해보세요!</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <p>&copy; 2026 단어 학습 플래시 카드</p>
+    </footer>
+
+    <!-- 스크립트 -->
+    <script>
+        // 단어 학습 데이터 (20개 단어로 확장) - options는 더 이상 사용하지 않음
+        const wordsData = [
+            {
+                word: "abandon",
+                meaning: "버리다, 포기하다"
+            },
+            {
+                word: "ability",
+                meaning: "능력, 재능"
+            },
+            {
+                word: "absorb",
+                meaning: "흡수하다, 이해하다"
+            },
+            {
+                word: "access",
+                meaning: "접근, 이용 가능성"
+            },
+            {
+                word: "accurate",
+                meaning: "정확한, 정밀한"
+            },
+            {
+                word: "achieve",
+                meaning: "성취하다, 달성하다"
+            },
+            {
+                word: "acquire",
+                meaning: "얻다, 획득하다"
+            },
+            {
+                word: "adapt",
+                meaning: "적응하다, 조정하다"
+            },
+            {
+                word: "additional",
+                meaning: "추가의, 부가적인"
+            },
+            {
+                word: "adequate",
+                meaning: "충분한, 적절한"
+            },
+            {
+                word: "affect",
+                meaning: "영향을 미치다, 감동시키다"
+            },
+            {
+                word: "afford",
+                meaning: "~할 여유가 있다, 제공하다"
+            },
+            {
+                word: "aggressive",
+                meaning: "공격적인, 적극적인"
+            },
+            {
+                word: "analyze",
+                meaning: "분석하다, 검토하다"
+            },
+            {
+                word: "approach",
+                meaning: "접근하다, 다가가다"
+            },
+            {
+                word: "appropriate",
+                meaning: "적절한, 적당한"
+            },
+            {
+                word: "argue",
+                meaning: "논쟁하다, 주장하다"
+            },
+            {
+                word: "arise",
+                meaning: "일어나다, 발생하다"
+            },
+            {
+                word: "arrange",
+                meaning: "정리하다, 준비하다"
+            },
+            {
+                word: "attach",
+                meaning: "붙이다, 첨부하다"
+            }
+        ];
+
+        // 현재 학습 세션을 위한 단어 목록 가져오기 (랜덤하게 선택)
+        function getRandomWords(count = 10) {
+            console.log('랜덤 단어 선택 시작 - 전체 단어 수:', wordsData.length);
+            
+            // Fisher-Yates shuffle algorithm for better randomization
+            const shuffled = [...wordsData];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            const selectedWords = shuffled.slice(0, count);
+            console.log('선택된 단어들:', selectedWords.map(w => w.word));
+            return selectedWords;
+        }
+
+        // 랜덤 선택지 생성 함수 (현재 학습 중인 단어들에서 선택)
+        function generateRandomOptions(correctWord, currentWords, count = 4) {
+            const options = [correctWord.meaning];
+            const otherMeanings = currentWords
+                .filter(word => word.word !== correctWord.word)
+                .map(word => word.meaning);
+            
+            // 중복 제거
+            const uniqueMeanings = [...new Set(otherMeanings)];
+            
+            // 랜덤하게 선택
+            const shuffled = uniqueMeanings.sort(() => 0.5 - Math.random());
+            
+            // 필요한 수만큼 추가
+            for (let i = 0; i < count - 1 && i < shuffled.length; i++) {
+                options.push(shuffled[i]);
+            }
+            
+            // 부족하면 기본 옵션 추가
+            const defaultOptions = ["무시하다", "거절하다", "복잡하다", "단순하다", "중요하다", "부족하다"];
+            while (options.length < count) {
+                const randomOption = defaultOptions[Math.floor(Math.random() * defaultOptions.length)];
+                if (!options.includes(randomOption)) {
+                    options.push(randomOption);
+                }
+            }
+            
+            return options.sort(() => 0.5 - Math.random());
+        }
+
+        // 단어 학습 앱 메인 JavaScript
+        class VocabularyApp {
+            constructor() {
+                this.currentWords = [];
+                this.currentWordIndex = 0;
+                this.score = 0;
+                this.startTime = null;
+                this.currentWord = null;
+                this.hasAnswered = false;
+                this.autoAdvanceTimer = null;
+                
+                this.initializeElements();
+                this.bindEvents();
+            }
+
+            initializeElements() {
+                // 화면 요소
+                this.mainScreen = document.getElementById('mainScreen');
+                this.studyScreen = document.getElementById('studyScreen');
+                this.resultScreen = document.getElementById('resultScreen');
+                this.scoresScreen = document.getElementById('scoresScreen');
+                
+                // 버튼 요소
+                this.startBtn = document.getElementById('startBtn');
+                this.scoresBtn = document.getElementById('scoresBtn');
+                this.nextWordBtn = document.getElementById('nextWordBtn');
+                this.restartBtn = document.getElementById('restartBtn');
+                this.viewScoresBtn = document.getElementById('viewScoresBtn');
+                this.backToMainBtn = document.getElementById('backToMainBtn');
+                
+                // 학습 화면 요소
+                this.currentWordNum = document.getElementById('currentWordNum');
+                this.totalWordsNum = document.getElementById('totalWordsNum');
+                this.progressFill = document.getElementById('progressFill');
+                this.wordDisplay = document.getElementById('wordDisplay');
+                this.meaningSection = document.getElementById('meaningSection');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                this.resultMessage = document.getElementById('resultMessage');
+                this.nextSection = document.getElementById('nextSection');
+                
+                // 결과 화면 요소
+                this.resultTotal = document.getElementById('resultTotal');
+                this.resultCorrect = document.getElementById('resultCorrect');
+                this.resultScore = document.getElementById('resultScore');
+                this.resultTime = document.getElementById('resultTime');
+                
+                // 학습 기록 화면 요소
+                this.scoresList = document.getElementById('scoresList');
+                this.noScoresMessage = document.getElementById('noScoresMessage');
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startStudy());
+                this.scoresBtn.addEventListener('click', () => this.showScores());
+                this.nextWordBtn.addEventListener('click', () => this.nextWord());
+                this.restartBtn.addEventListener('click', () => this.startStudy());
+                this.viewScoresBtn.addEventListener('click', () => this.showScores());
+                this.backToMainBtn.addEventListener('click', () => this.showMain());
+            }
+
+            initializeElements() {
+                // 화면 요소
+                this.mainScreen = document.getElementById('mainScreen');
+                this.studyScreen = document.getElementById('studyScreen');
+                this.resultScreen = document.getElementById('resultScreen');
+                this.scoresScreen = document.getElementById('scoresScreen');
+                
+                // 버튼 요소
+                this.startBtn = document.getElementById('startBtn');
+                this.scoresBtn = document.getElementById('scoresBtn');
+                this.nextWordBtn = document.getElementById('nextWordBtn');
+                this.restartBtn = document.getElementById('restartBtn');
+                this.viewScoresBtn = document.getElementById('viewScoresBtn');
+                this.backToMainBtn = document.getElementById('backToMainBtn');
+                
+                // 학습 화면 요소
+                this.currentWordNum = document.getElementById('currentWordNum');
+                this.totalWordsNum = document.getElementById('totalWordsNum');
+                this.progressFill = document.getElementById('progressFill');
+                this.wordDisplay = document.getElementById('wordDisplay');
+                this.meaningSection = document.getElementById('meaningSection');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                this.resultMessage = document.getElementById('resultMessage');
+                this.nextSection = document.getElementById('nextSection');
+                
+                // 결과 화면 요소
+                this.resultTotal = document.getElementById('resultTotal');
+                this.resultCorrect = document.getElementById('resultCorrect');
+                this.resultScore = document.getElementById('resultScore');
+                this.resultTime = document.getElementById('resultTime');
+                
+                // 학습 기록 화면 요소
+                this.scoresList = document.getElementById('scoresList');
+                this.noScoresMessage = document.getElementById('noScoresMessage');
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startStudy());
+                this.scoresBtn.addEventListener('click', () => this.showScores());
+                this.nextWordBtn.addEventListener('click', () => {
+                    // 카운트 다운이 진행 중이라면 중단하고 즉시 다음 단어로
+                    const countdownContainer = document.querySelector('.countdown-container');
+                    if (countdownContainer) {
+                        countdownContainer.remove();
+                    }
+                    this.nextWord();
+                });
+                this.restartBtn.addEventListener('click', () => this.startStudy());
+                this.viewScoresBtn.addEventListener('click', () => this.showScores());
+                this.backToMainBtn.addEventListener('click', () => this.showMain());
+            }
+
+            // 학습 시작
+            startStudy() {
+                console.log('학습 시작!');
+                this.currentWords = getRandomWords(10);
+                this.currentWordIndex = 0;
+                this.score = 0;
+                this.startTime = Date.now();
+                this.hasAnswered = false;
+                
+                console.log('이번 학습에서 선택된 단어들:', this.currentWords.map(w => w.word));
+                
+                this.showScreen('study');
+                this.updateProgress();
+                this.showCurrentWord();
+            }
+
+            // 현재 단어 표시
+            showCurrentWord() {
+                if (this.currentWordIndex >= this.currentWords.length) {
+                    this.showResult();
+                    return;
+                }
+
+                this.currentWord = this.currentWords[this.currentWordIndex];
+                this.hasAnswered = false;
+                
+                // UI 업데이트
+                this.wordDisplay.textContent = this.currentWord.word;
+                this.meaningSection.classList.remove('hidden'); // 바로 선택지 표시
+                this.resultMessage.classList.add('hidden');
+                this.nextSection.classList.add('hidden');
+                
+                // 자동 진행 타이머가 있다면 정리
+                if (this.autoAdvanceTimer) {
+                    clearTimeout(this.autoAdvanceTimer);
+                    this.autoAdvanceTimer = null;
+                }
+                
+                // dimming 제거 (혹시 남아있을 경우)
+                this.hideDimOverlay();
+                
+                // 선택지 생성 및 표시
+                this.generateOptions();
+            }
+
+            // 선택지 생성
+            generateOptions() {
+                this.optionsContainer.innerHTML = '';
+                
+                // 랜덤 선택지 생성 (정답 + 다른 단어의 의미)
+                const options = generateRandomOptions(this.currentWord, this.currentWords, 4);
+                
+                options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.addEventListener('click', () => this.selectAnswer(option));
+                    this.optionsContainer.appendChild(button);
+                });
+            }
+
+            // 진행 상황 업데이트
+            updateProgress() {
+                const progress = ((this.currentWordIndex + 1) / this.currentWords.length) * 100;
+                this.currentWordNum.textContent = this.currentWordIndex + 1;
+                this.totalWordsNum.textContent = this.currentWords.length;
+                this.progressFill.style.width = `${progress}%`;
+            }
+
+
+
+            // 답변 선택
+            selectAnswer(selectedMeaning) {
+                if (this.hasAnswered) return;
+                
+                this.hasAnswered = true;
+                const isCorrect = selectedMeaning === this.currentWord.meaning;
+                
+                // 선택지 버튼 상태 업데이트
+                const buttons = this.optionsContainer.querySelectorAll('.option-btn');
+                buttons.forEach(button => {
+                    button.disabled = true;
+                    if (button.textContent === this.currentWord.meaning) {
+                        button.classList.add('correct');
+                    } else if (button.textContent === selectedMeaning && !isCorrect) {
+                        button.classList.add('incorrect');
+                    }
+                });
+                
+                // 점수 업데이트
+                if (isCorrect) {
+                    this.score++;
+                    this.showCelebrationEffect(true);
+                } else {
+                    this.showCelebrationEffect(false);
+                }
+                
+                // dimming 처리
+                this.showDimOverlay();
+                
+                // 결과 메시지 표시
+                this.showResultMessage(isCorrect);
+                
+                // 카운트 다운 후 자동 진행
+                this.showCountdownAndAdvance();
+            }
+
+            // 결과 메시지 표시
+            showResultMessage(isCorrect) {
+                this.resultMessage.className = 'result-message';
+                this.resultMessage.classList.add(isCorrect ? 'correct' : 'incorrect');
+                
+                this.resultMessage.innerHTML = `
+                    <i class="fas fa-${isCorrect ? 'check-circle' : 'times-circle'}"></i>
+                    <strong>${isCorrect ? '정답입니다!' : '오답입니다!'}</strong>
+                    <p>${this.currentWord.word}: ${this.currentWord.meaning}</p>
+                `;
+                
+                this.resultMessage.classList.remove('hidden');
+            }
+
+            // Dimming 처리
+            showDimOverlay() {
+                const overlay = document.createElement('div');
+                overlay.className = 'dim-overlay';
+                document.body.appendChild(overlay);
+                
+                // 약간의 지연 후 활성화
+                setTimeout(() => {
+                    overlay.classList.add('active');
+                }, 10);
+            }
+
+            // Dimming 제거
+            hideDimOverlay() {
+                const overlay = document.querySelector('.dim-overlay');
+                if (overlay) {
+                    overlay.classList.remove('active');
+                    setTimeout(() => {
+                        overlay.remove();
+                    }, 300);
+                }
+            }
+
+            // 축하 효과 표시
+            showCelebrationEffect(isCorrect) {
+                const celebrationContainer = document.createElement('div');
+                celebrationContainer.className = 'celebration-container';
+                
+                if (isCorrect) {
+                    // 정답 시 - 황금별 효과
+                    for (let i = 0; i < 12; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'celebration-star';
+                        star.innerHTML = '★';
+                        star.style.left = Math.random() * 100 + '%';
+                        star.style.top = Math.random() * 100 + '%';
+                        star.style.animationDelay = (i * 0.1) + 's';
+                        celebrationContainer.appendChild(star);
+                    }
+                    
+                    // 정답 버튼에 특수 효과 추가
+                    const correctButton = this.optionsContainer.querySelector('.option-btn.correct');
+                    if (correctButton) {
+                        correctButton.classList.add('correct-effect');
+                    }
+                } else {
+                    // 오답 시 - 붉은색 X표 효과
+                    celebrationContainer.classList.add('wrong');
+                    for (let i = 0; i < 8; i++) {
+                        const xMark = document.createElement('div');
+                        xMark.className = 'celebration-star';
+                        xMark.innerHTML = '✖';
+                        xMark.style.left = Math.random() * 100 + '%';
+                        xMark.style.top = Math.random() * 100 + '%';
+                        xMark.style.animationDelay = (i * 0.1) + 's';
+                        celebrationContainer.appendChild(xMark);
+                    }
+                    
+                    // 오답 시 흔들림 효과
+                    const selectedButton = Array.from(this.optionsContainer.querySelectorAll('.option-btn'))
+                        .find(btn => btn.classList.contains('incorrect'));
+                    if (selectedButton) {
+                        selectedButton.classList.add('incorrect-effect');
+                    }
+                }
+                
+                document.body.appendChild(celebrationContainer);
+                
+                // 1.5초 후 제거
+                setTimeout(() => {
+                    celebrationContainer.remove();
+                }, 1500);
+            }
+
+            // 카운트 다운 후 자동 진행
+            showCountdownAndAdvance() {
+                let countdown = 3;
+                
+                const countdownContainer = document.createElement('div');
+                countdownContainer.className = 'countdown-container';
+                countdownContainer.innerHTML = `
+                    <div class="countdown-number">${countdown}</div>
+                    <div class="countdown-text">다음 단어로 이동합니다</div>
+                `;
+                
+                document.body.appendChild(countdownContainer);
+                
+                const countdownInterval = setInterval(() => {
+                    countdown--;
+                    const countdownNumber = countdownContainer.querySelector('.countdown-number');
+                    countdownNumber.textContent = countdown;
+                    countdownNumber.style.animation = 'none';
+                    setTimeout(() => {
+                        countdownNumber.style.animation = 'countdownPulse 1s ease-in-out';
+                    }, 10);
+                    
+                    if (countdown <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownContainer.remove();
+                        this.hideDimOverlay(); // dimming 제거
+                        this.nextWord();
+                    }
+                }, 1000);
+            }
+
+            // 다음 단어로
+            nextWord() {
+                // 카운트 다운이 진행 중이라면 중단
+                const countdownContainer = document.querySelector('.countdown-container');
+                if (countdownContainer) {
+                    countdownContainer.remove();
+                }
+                
+                // dimming 제거
+                this.hideDimOverlay();
+                
+                // 자동 진행 타이머 정리
+                if (this.autoAdvanceTimer) {
+                    clearTimeout(this.autoAdvanceTimer);
+                    this.autoAdvanceTimer = null;
+                }
+                
+                this.currentWordIndex++;
+                this.updateProgress();
+                this.showCurrentWord();
+            }
+
+            // 학습 결과 표시
+            showResult() {
+                const endTime = Date.now();
+                const duration = Math.floor((endTime - this.startTime) / 1000);
+                const scorePercentage = Math.round((this.score / this.currentWords.length) * 100);
+                
+                // 결과 화면 업데이트
+                this.resultTotal.textContent = this.currentWords.length;
+                this.resultCorrect.textContent = this.score;
+                this.resultScore.textContent = `${scorePercentage}%`;
+                this.resultTime.textContent = this.formatDuration(duration);
+                
+                // 학습 기록 저장
+                this.saveStudyRecord(scorePercentage, duration);
+                
+                this.showScreen('result');
+            }
+
+            // 학습 기록 저장 (localStorage 사용)
+            saveStudyRecord(score, duration) {
+                const studyRecord = {
+                    id: Date.now(), // 고유 ID
+                    session_date: new Date().toISOString(),
+                    total_words: this.currentWords.length,
+                    correct_answers: this.score,
+                    score: score,
+                    study_duration: duration
+                };
+
+                // 기존 기록 가져오기
+                let studyRecords = this.getStudyRecords();
+                
+                // 새 기록 추가
+                studyRecords.unshift(studyRecord);
+                
+                // 최근 10개만 유지
+                studyRecords = studyRecords.slice(0, 10);
+                
+                // localStorage에 저장
+                try {
+                    localStorage.setItem('vocabulary_study_records', JSON.stringify(studyRecords));
+                    console.log('학습 기록이 저장되었습니다:', studyRecord);
+                } catch (error) {
+                    console.error('localStorage 저장 실패:', error);
+                }
+            }
+
+            // localStorage에서 학습 기록 가져오기
+            getStudyRecords() {
+                try {
+                    const stored = localStorage.getItem('vocabulary_study_records');
+                    return stored ? JSON.parse(stored) : [];
+                } catch (error) {
+                    console.error('localStorage 읽기 실패:', error);
+                    return [];
+                }
+            }
+
+            // 학습 기록 표시 (localStorage 기반)
+            async showScores() {
+                try {
+                    const records = this.getStudyRecords();
+                    this.displayScores(records);
+                    this.showScreen('scores');
+                } catch (error) {
+                    console.error('학습 기록 로드 실패:', error);
+                    this.displayScores([]);
+                    this.showScreen('scores');
+                }
+            }
+
+            // 학습 기록 화면에 표시
+            displayScores(records) {
+                if (records.length === 0) {
+                    this.scoresList.innerHTML = '';
+                    this.noScoresMessage.classList.remove('hidden');
+                    return;
+                }
+
+                this.noScoresMessage.classList.add('hidden');
+                this.scoresList.innerHTML = '';
+
+                records.forEach((record, index) => {
+                    const scoreItem = document.createElement('div');
+                    scoreItem.className = 'score-item';
+                    
+                    const date = new Date(record.session_date);
+                    const formattedDate = date.toLocaleDateString('ko-KR', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    
+                    const formattedTime = date.toLocaleTimeString('ko-KR', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    // 점수에 따른 색상 결정
+                    let scoreColor = '#667eea';
+                    if (record.score >= 80) scoreColor = '#48bb78';
+                    else if (record.score >= 60) scoreColor = '#f6ad55';
+                    else scoreColor = '#f56565';
+
+                    scoreItem.innerHTML = `
+                        <div class="score-info">
+                            <div class="score-date">${formattedDate}</div>
+                            <div class="score-percentage" style="color: ${scoreColor}">${record.score}%</div>
+                        </div>
+                        <div class="score-details">
+                            <span>${record.correct_answers}/${record.total_words} 단어</span>
+                            <span>${this.formatDuration(record.study_duration)}</span>
+                        </div>
+                    `;
+                    
+                    this.scoresList.appendChild(scoreItem);
+                });
+            }
+
+            // 메인 화면으로
+            showMain() {
+                this.showScreen('main');
+            }
+
+            // 화면 전환
+            showScreen(screenName) {
+                // 모든 화면 숨기기
+                this.mainScreen.classList.add('hidden');
+                this.studyScreen.classList.add('hidden');
+                this.resultScreen.classList.add('hidden');
+                this.scoresScreen.classList.add('hidden');
+
+                // 선택한 화면 표시
+                switch (screenName) {
+                    case 'main':
+                        this.mainScreen.classList.remove('hidden');
+                        break;
+                    case 'study':
+                        this.studyScreen.classList.remove('hidden');
+                        break;
+                    case 'result':
+                        this.resultScreen.classList.remove('hidden');
+                        break;
+                    case 'scores':
+                        this.scoresScreen.classList.remove('hidden');
+                        break;
+                }
+            }
+
+            // 배열 섞기
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            // 시간 포맷팅
+            formatDuration(seconds) {
+                if (seconds < 60) {
+                    return `${seconds}초`;
+                }
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return remainingSeconds > 0 ? `${minutes}분 ${remainingSeconds}초` : `${minutes}분`;
+            }
+        }
+
+        // 앱 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing app...');
+            new VocabularyApp();
+        });
+    </script>
+</body>
+</html>
