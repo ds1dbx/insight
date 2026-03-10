@@ -614,6 +614,64 @@
             font-weight: 600;
             color: #4c51bf;
         }
+
+        /* 단어 색상 - 정답/오답 이력 기반 */
+        .word-display.stat-great {
+            color: #1a56db;
+            border-color: #93c5fd;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+
+        .word-display.stat-good {
+            color: #2563eb;
+            border-color: #bfdbfe;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+
+        .word-display.stat-poor {
+            color: #dc2626;
+            border-color: #fca5a5;
+            background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+        }
+
+        .word-display.stat-bad {
+            color: #b91c1c;
+            border-color: #f87171;
+            background: linear-gradient(135deg, #fff1f2 0%, #fecdd3 100%);
+        }
+
+        /* 단어 통계 뱃지 */
+        .word-stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-correct {
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+
+        .badge-incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+
+        .badge-new {
+            background: #e0e7ff;
+            color: #3730a3;
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+
             body {
                 min-height: 100vh;
                 overflow: hidden;
@@ -786,6 +844,7 @@
                 <div id="wordDisplay" class="word-display">
                     단어
                 </div>
+                <div id="wordStatBadge" class="word-stat-badge"></div>
             </div>
 
             <!-- 의미 선택지 (처음부터 표시) -->
@@ -959,18 +1018,27 @@
             }
         ];
 
-        // 현재 학습 세션을 위한 단어 목록 가져오기 (랜덤하게 선택)
-        function getRandomWords(count = 10) {
-            console.log('랜덤 단어 선택 시작 - 전체 단어 수:', wordsData.length);
-            
-            // Fisher-Yates shuffle algorithm for better randomization
-            const shuffled = [...wordsData];
+        // 배열 셔플 유틸 함수 (Fisher-Yates)
+        function shuffleArray(arr) {
+            const shuffled = [...arr];
             for (let i = shuffled.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
+            return shuffled;
+        }
+
+        // 현재 학습 세션을 위한 단어 목록 가져오기 (랜덤하게 선택 + 순서도 랜덤)
+        function getRandomWords(count = 10) {
+            console.log('랜덤 단어 선택 시작 - 전체 단어 수:', wordsData.length);
             
-            const selectedWords = shuffled.slice(0, count);
+            // 1차 셔플: 전체 단어 중 랜덤 선택
+            const firstShuffle = shuffleArray(wordsData);
+            const selected = firstShuffle.slice(0, count);
+            
+            // 2차 셔플: 선택된 단어들의 출제 순서도 다시 랜덤화
+            const selectedWords = shuffleArray(selected);
+            
             console.log('선택된 단어들:', selectedWords.map(w => w.word));
             return selectedWords;
         }
@@ -1054,51 +1122,9 @@
                 // 학습 기록 화면 요소
                 this.scoresList = document.getElementById('scoresList');
                 this.noScoresMessage = document.getElementById('noScoresMessage');
-            }
 
-            bindEvents() {
-                this.startBtn.addEventListener('click', () => this.startStudy());
-                this.scoresBtn.addEventListener('click', () => this.showScores());
-                this.nextWordBtn.addEventListener('click', () => this.nextWord());
-                this.restartBtn.addEventListener('click', () => this.startStudy());
-                this.viewScoresBtn.addEventListener('click', () => this.showScores());
-                this.backToMainBtn.addEventListener('click', () => this.showMain());
-            }
-
-            initializeElements() {
-                // 화면 요소
-                this.mainScreen = document.getElementById('mainScreen');
-                this.studyScreen = document.getElementById('studyScreen');
-                this.resultScreen = document.getElementById('resultScreen');
-                this.scoresScreen = document.getElementById('scoresScreen');
-                
-                // 버튼 요소
-                this.startBtn = document.getElementById('startBtn');
-                this.scoresBtn = document.getElementById('scoresBtn');
-                this.nextWordBtn = document.getElementById('nextWordBtn');
-                this.restartBtn = document.getElementById('restartBtn');
-                this.viewScoresBtn = document.getElementById('viewScoresBtn');
-                this.backToMainBtn = document.getElementById('backToMainBtn');
-                
-                // 학습 화면 요소
-                this.currentWordNum = document.getElementById('currentWordNum');
-                this.totalWordsNum = document.getElementById('totalWordsNum');
-                this.progressFill = document.getElementById('progressFill');
-                this.wordDisplay = document.getElementById('wordDisplay');
-                this.meaningSection = document.getElementById('meaningSection');
-                this.optionsContainer = document.getElementById('optionsContainer');
-                this.resultMessage = document.getElementById('resultMessage');
-                this.nextSection = document.getElementById('nextSection');
-                
-                // 결과 화면 요소
-                this.resultTotal = document.getElementById('resultTotal');
-                this.resultCorrect = document.getElementById('resultCorrect');
-                this.resultScore = document.getElementById('resultScore');
-                this.resultTime = document.getElementById('resultTime');
-                
-                // 학습 기록 화면 요소
-                this.scoresList = document.getElementById('scoresList');
-                this.noScoresMessage = document.getElementById('noScoresMessage');
+                // 단어 통계 뱃지 요소
+                this.wordStatBadge = document.getElementById('wordStatBadge');
             }
 
             bindEvents() {
@@ -1148,6 +1174,9 @@
                 this.meaningSection.classList.remove('hidden'); // 바로 선택지 표시
                 this.resultMessage.classList.add('hidden');
                 this.nextSection.classList.add('hidden');
+                
+                // 단어 통계 기반 색상 및 뱃지 적용
+                this.applyWordStatStyle(this.currentWord.word);
                 
                 // 자동 진행 타이머가 있다면 정리
                 if (this.autoAdvanceTimer) {
@@ -1213,6 +1242,9 @@
                 } else {
                     this.showCelebrationEffect(false);
                 }
+
+                // 단어 통계 업데이트 (localStorage)
+                this.updateWordStat(this.currentWord.word, isCorrect);
                 
                 // dimming 처리
                 this.showDimOverlay();
@@ -1364,6 +1396,81 @@
                 this.updateProgress();
                 this.showCurrentWord();
             }
+
+            // ── 단어별 통계 관리 ──────────────────────────────────────
+
+            // localStorage에서 단어 통계 전체 가져오기
+            getWordStats() {
+                try {
+                    const stored = localStorage.getItem('vocabulary_word_stats');
+                    return stored ? JSON.parse(stored) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            // 특정 단어 통계 가져오기
+            getWordStat(word) {
+                const stats = this.getWordStats();
+                return stats[word] || { correct: 0, incorrect: 0 };
+            }
+
+            // 정답/오답 결과를 통계에 반영하고 저장
+            updateWordStat(word, isCorrect) {
+                const stats = this.getWordStats();
+                if (!stats[word]) {
+                    stats[word] = { correct: 0, incorrect: 0 };
+                }
+                if (isCorrect) {
+                    stats[word].correct++;
+                } else {
+                    stats[word].incorrect++;
+                }
+                try {
+                    localStorage.setItem('vocabulary_word_stats', JSON.stringify(stats));
+                } catch (e) {
+                    console.error('단어 통계 저장 실패:', e);
+                }
+            }
+
+            // 통계를 기반으로 단어 카드 색상 클래스 및 뱃지를 적용
+            applyWordStatStyle(word) {
+                const stat = this.getWordStat(word);
+                const total = stat.correct + stat.incorrect;
+
+                // 기존 stat 클래스 초기화
+                this.wordDisplay.classList.remove('stat-great', 'stat-good', 'stat-poor', 'stat-bad');
+                this.wordStatBadge.innerHTML = '';
+
+                // 처음 보는 단어 (기록 없음)
+                if (total === 0) {
+                    this.wordStatBadge.innerHTML = `<span class="badge-new">✨ 처음 보는 단어</span>`;
+                    return;
+                }
+
+                const rate = stat.correct / total; // 정답률 (0.0 ~ 1.0)
+
+                // 색상 클래스 적용 (최소 3회 이상일 때 강도 높임)
+                if (rate >= 0.8) {
+                    this.wordDisplay.classList.add(total >= 3 ? 'stat-great' : 'stat-good');
+                } else if (rate >= 0.6) {
+                    this.wordDisplay.classList.add('stat-good');
+                } else if (rate >= 0.4) {
+                    // 기본색 유지 (중립)
+                } else if (rate >= 0.2) {
+                    this.wordDisplay.classList.add('stat-poor');
+                } else {
+                    this.wordDisplay.classList.add(total >= 3 ? 'stat-bad' : 'stat-poor');
+                }
+
+                // 뱃지 표시
+                this.wordStatBadge.innerHTML = `
+                    <span class="badge-correct">✔ 정답 ${stat.correct}회</span>
+                    <span class="badge-incorrect">✖ 오답 ${stat.incorrect}회</span>
+                `;
+            }
+
+            // ─────────────────────────────────────────────────────────
 
             // 학습 결과 표시
             showResult() {
